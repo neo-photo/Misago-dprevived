@@ -402,9 +402,26 @@ html:has(#image-ov:not([style*="none"])) {
   outline: 2px solid var(--dp-iv-focus);
   outline-offset: 1px;
 }
-/* close: some room before it; on hover the cross turns red */
-#image-ov button.btn-image-ov[data-class="close"] {
+/* close: some room before it; on hover the cross turns red. The group about the viewer
+   itself (.iv-meta: settings, help) has the same room before it */
+#image-ov button.btn-image-ov[data-class="close"],
+#image-ov .nav-ov > :not(.iv-meta) + .iv-meta {
   margin-left: 14px;
+}
+/* the viewer's own SVG icons (the JS's icon(): help, info) - Entypo's circle fills nearly
+   its whole box: at 17.4 px it is as big as the circles of the icon font's 20 px icons, and
+   1/3 px lower sits level with them (measured) */
+#image-ov .iv-svg-icon {
+  position: relative;
+  top: 0.33px;
+  display: block;
+  width: 17.4px;
+  height: 17.4px;
+  fill: currentColor;
+}
+/* phones: no help button (the settings dialog has the entry) */
+#image-ov.phone .nav-ov .iv-help-btn {
+  display: none;
 }
 #image-ov button.btn-image-ov[data-class="close"]:hover .material-icon,
 #image-ov button.btn-image-ov[data-class="close"]:focus-visible .material-icon {
@@ -699,6 +716,142 @@ html:has(#image-ov:not([style*="none"])) {
   border: 0 none;
   background-color: transparent;
   flex-grow: 1;
+}
+
+/* ---- dialogs ----
+   The colours of the viewer's dialogs (help, and plugins' dialogs such as settings):
+   light like the forum's posts, dark (dark theme, and fullscreen) like the forum's editor
+   dialog with its copper glow. */
+#image-ov {
+  --dp-iv-dlg-bg: hsl(330, 1%, 94%);                 /* between the posts' rows (88%, white) */
+  --dp-iv-dlg-text: hsl(218, 22%, 31%);
+  --dp-iv-dlg-strong: hsl(218, 30%, 22%);
+  --dp-iv-dlg-border: hsl(38, 2%, 62%);
+  --dp-iv-dlg-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --dp-iv-dlg-line: hsl(38, 2%, 80%);                /* under the group headings */
+  --dp-iv-dlg-ctl-bg: #fff;                          /* dropdowns, buttons */
+  --dp-iv-dlg-ctl-hover-bg: hsl(38, 2%, 97%);
+  --dp-iv-dlg-ctl-border: hsl(38, 2%, 68%);
+  --dp-iv-dlg-ctl-color: #172b4d;
+  --dp-iv-dlg-track: hsl(38, 2%, 76%);               /* sliders: the track, */
+  --dp-iv-dlg-fill: hsl(214, 41%, 64%);              /* its part left of the thumb, */
+  --dp-iv-dlg-thumb: hsl(214, 41%, 50%);             /* the thumb */
+  --dp-iv-dlg-thumb-border: hsl(214, 35%, 38%);
+  /* Save: white on a deeper steel blue (the toolbar's "on" blue is too light for text) */
+  --dp-iv-dlg-save-bg: hsl(214, 50%, 44%);
+  --dp-iv-dlg-save-hover-bg: hsl(214, 50%, 38%);
+  --dp-iv-dlg-save-border: hsl(214, 50%, 32%);
+  --dp-iv-dlg-save-color: #fff;
+}
+body.dark #image-ov,
+#image-ov.full {
+  --dp-iv-dlg-bg: hsl(40, 11%, 11%);                 /* the editor dialog's panel */
+  --dp-iv-dlg-text: rgb(200, 181, 148);
+  --dp-iv-dlg-strong: rgb(246, 224, 185);
+  --dp-iv-dlg-border: rgb(200, 181, 148);
+  --dp-iv-dlg-shadow: 0 0 18px rgba(200, 181, 148, 0.35);
+  --dp-iv-dlg-line: rgb(70, 70, 70);
+  --dp-iv-dlg-ctl-bg: rgb(40, 40, 40);               /* the forum's inputs */
+  --dp-iv-dlg-ctl-hover-bg: rgb(70, 70, 70);
+  --dp-iv-dlg-ctl-border: rgb(70, 70, 70);
+  --dp-iv-dlg-ctl-color: rgb(200, 181, 148);
+  --dp-iv-dlg-track: hsl(38, 13%, 18%);              /* the dark scrollbar's track */
+  --dp-iv-dlg-fill: hsl(38, 25%, 34%);
+  --dp-iv-dlg-thumb: hsl(38, 32%, 50%);              /* and thumb */
+  --dp-iv-dlg-thumb-border: hsl(38, 32%, 40%);
+  /* Save: the viewer's "on" colours (dark theme: copper) */
+  --dp-iv-dlg-save-bg: var(--dp-iv-btn-active-bg);
+  --dp-iv-dlg-save-hover-bg: var(--dp-iv-btn-active-hover-bg);
+  --dp-iv-dlg-save-border: var(--dp-iv-btn-active-border);
+  --dp-iv-dlg-save-color: var(--dp-iv-btn-active-color);
+}
+
+/* while a dialog is open (.iv-modal-open, the JS's openModal): the other header buttons
+   are dimmed and cannot be used - only the dialog's own button and close */
+#image-ov.iv-modal-open .head .nav-ov > :not(.active):not([data-class="close"]),
+#image-ov.iv-modal-open .head .iv-info-btn {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ---- help (.iv-help, the JS's showHelp) ----
+   A panel over the dimmed image area in the dialog colours, the keys / gestures in two
+   columns. */
+#image-ov .iv-help {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;                      /* over the image, arrows and gallery */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+#image-ov .iv-help[hidden] {
+  display: none;
+}
+#image-ov .iv-help-panel {
+  box-sizing: border-box;
+  width: 460px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 12px 18px 16px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--dp-iv-dlg-text);
+  background-color: var(--dp-iv-dlg-bg);
+  border: 1px solid var(--dp-iv-dlg-border);
+  border-radius: 4px;
+  box-shadow: var(--dp-iv-dlg-shadow);
+  -webkit-user-select: text;
+  user-select: text;
+}
+#image-ov .iv-help-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dp-iv-dlg-strong);
+}
+#image-ov .iv-help-close {
+  display: flex;
+  padding: 2px;
+  color: inherit;
+  background: none;
+  border: 0 none;
+  cursor: pointer;
+}
+#image-ov .iv-help-close .material-icon {
+  position: static;
+  font-size: 20px;
+}
+#image-ov .iv-help-group {
+  grid-column: 1 / -1;
+  margin: 8px 0 2px;
+  padding: 0 0 2px;
+  font-weight: 600;
+  color: var(--dp-iv-dlg-strong);
+  border-bottom: 1px solid var(--dp-iv-dlg-line);
+}
+#image-ov .iv-help-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 16px;
+}
+#image-ov .iv-help-key {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--dp-iv-dlg-strong);
+}
+@media (pointer: coarse) {
+  #image-ov .iv-help-panel {
+    font-size: 15px;
+  }
 }
 
 /* ---- zoom (.big) ----

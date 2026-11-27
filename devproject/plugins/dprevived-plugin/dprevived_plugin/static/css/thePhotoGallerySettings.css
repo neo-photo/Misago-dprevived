@@ -1,53 +1,11 @@
 /* thePhotoGallery settings dialog (thePhotoGallerySettings.js): a panel over the dimmed
-   image area. Its own colours (--dp-iv-dlg-*): light like the forum's posts, dark (dark
-   theme, and fullscreen) like the forum's editor dialog with its copper glow; sliders in
-   the dark theme's scrollbar colours. Save: white on a deeper steel blue in light, the
+   image area, in the viewer's dialog colours (--dp-iv-dlg-*, thePhotoGallery.css): light
+   like the forum's posts, dark (dark theme, and fullscreen) like the forum's editor dialog
+   with its copper glow; sliders in the dark theme's scrollbar colours. Save: white on a deeper steel blue in light, the
    viewer's "on" colours (thePhotoGallery.css) in dark and fullscreen. Plain CSS, no
    nesting (Windows 7 browsers). */
 
-#image-ov {
-  --dp-iv-dlg-bg: hsl(330, 1%, 94%);                 /* between the posts' rows (88%, white) */
-  --dp-iv-dlg-text: hsl(218, 22%, 31%);
-  --dp-iv-dlg-strong: hsl(218, 30%, 22%);
-  --dp-iv-dlg-border: hsl(38, 2%, 62%);
-  --dp-iv-dlg-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
-  --dp-iv-dlg-line: hsl(38, 2%, 80%);                /* under the group headings */
-  --dp-iv-dlg-ctl-bg: #fff;                          /* dropdowns, buttons */
-  --dp-iv-dlg-ctl-hover-bg: hsl(38, 2%, 97%);
-  --dp-iv-dlg-ctl-border: hsl(38, 2%, 68%);
-  --dp-iv-dlg-ctl-color: #172b4d;
-  --dp-iv-dlg-track: hsl(38, 2%, 76%);               /* sliders: the track, */
-  --dp-iv-dlg-fill: hsl(214, 41%, 64%);              /* its part left of the thumb, */
-  --dp-iv-dlg-thumb: hsl(214, 41%, 50%);             /* the thumb */
-  --dp-iv-dlg-thumb-border: hsl(214, 35%, 38%);
-  /* Save: white on a deeper steel blue (the toolbar's "on" blue is too light for text) */
-  --dp-iv-dlg-save-bg: hsl(214, 50%, 44%);
-  --dp-iv-dlg-save-hover-bg: hsl(214, 50%, 38%);
-  --dp-iv-dlg-save-border: hsl(214, 50%, 32%);
-  --dp-iv-dlg-save-color: #fff;
-}
-body.dark #image-ov,
-#image-ov.full {
-  --dp-iv-dlg-bg: hsl(40, 11%, 11%);                 /* the editor dialog's panel */
-  --dp-iv-dlg-text: rgb(200, 181, 148);
-  --dp-iv-dlg-strong: rgb(246, 224, 185);
-  --dp-iv-dlg-border: rgb(200, 181, 148);
-  --dp-iv-dlg-shadow: 0 0 18px rgba(200, 181, 148, 0.35);
-  --dp-iv-dlg-line: rgb(70, 70, 70);
-  --dp-iv-dlg-ctl-bg: rgb(40, 40, 40);               /* the forum's inputs */
-  --dp-iv-dlg-ctl-hover-bg: rgb(70, 70, 70);
-  --dp-iv-dlg-ctl-border: rgb(70, 70, 70);
-  --dp-iv-dlg-ctl-color: rgb(200, 181, 148);
-  --dp-iv-dlg-track: hsl(38, 13%, 18%);              /* the dark scrollbar's track */
-  --dp-iv-dlg-fill: hsl(38, 25%, 34%);
-  --dp-iv-dlg-thumb: hsl(38, 32%, 50%);              /* and thumb */
-  --dp-iv-dlg-thumb-border: hsl(38, 32%, 40%);
-  /* Save: the viewer's "on" colours (dark theme: copper) */
-  --dp-iv-dlg-save-bg: var(--dp-iv-btn-active-bg);
-  --dp-iv-dlg-save-hover-bg: var(--dp-iv-btn-active-hover-bg);
-  --dp-iv-dlg-save-border: var(--dp-iv-btn-active-border);
-  --dp-iv-dlg-save-color: var(--dp-iv-btn-active-color);
-}
+/* (its colours, --dp-iv-dlg-*, are the viewer's dialog colours: thePhotoGallery.css) */
 
 #image-ov .iv-settings {
   position: absolute;
@@ -220,6 +178,27 @@ body.dark #image-ov,
   display: inline-flex;
   align-items: center;
   cursor: pointer;
+}
+
+/* phones: the entry to the viewer's help (not in the header there) */
+#image-ov .iv-settings-help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: 0 none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+#image-ov .iv-settings-help .iv-svg-icon,
+#image-ov .iv-settings-help .material-icon {
+  position: static;
+  font-size: 20px;
+  text-decoration: none;
 }
 
 /* Defaults at the left, Cancel and Save at the right; Save in the viewer's "on" colour */

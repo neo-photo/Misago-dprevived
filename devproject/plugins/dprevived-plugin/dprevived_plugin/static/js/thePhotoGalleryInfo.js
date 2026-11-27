@@ -26,7 +26,7 @@ function thePhotoGalleryInfo() {
   let button = el("button", "btn-default btn btn-outline btn-image-ov iv-info-btn");
   button.type = "button";
   button.title = "image details (i)";
-  button.appendChild(el("span", "material-icon", "info_outline"));
+  let icon = () => el("span", "material-icon", "info");   // (the viewer's own icon once it is known: init)
 
   let panel = el("div", "iv-panel");
   panel.hidden = true;
@@ -152,11 +152,13 @@ function thePhotoGalleryInfo() {
   return {
     init: (g) => {
       gallery = g;
+      button.appendChild(typeof g.icon == "function" ? g.icon("info") : icon());
       let area = document.querySelector("#" + g.myId + " .lighttable");
       area.addEventListener("mousedown", (e) => { down = {x: e.clientX, y: e.clientY}; }, true);
       area.addEventListener("click", clickClose);
     },
     menuitems: [{element: button, click: toggle, place: "start"}],
+    help: [{keys: "i", text: "image details"}, {touch: "Swipe up", text: "image details"}],
     lighttable: [panel],
     changed: (info) => { current = info; update(); },
     closed: () => close(),

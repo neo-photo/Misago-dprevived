@@ -164,6 +164,15 @@ function thePhotoGallerySettings() {
       grid.append(label, cell);
     });
     form.appendChild(grid);
+    // phones: the viewer's help is not in the header (no room) - it is here
+    if (gallery.device == "phone" && typeof gallery.showHelp == "function") {
+      let help = el("button", "iv-settings-help");
+      help.type = "button";
+      help.appendChild(typeof gallery.icon == "function" ? gallery.icon("help") : el("span", "material-icon", "help"));
+      help.appendChild(document.createTextNode("Keys and gestures"));
+      help.addEventListener("click", () => { close(); gallery.showHelp(true); });
+      form.appendChild(help);
+    }
     let buttons = el("div", "iv-settings-buttons");
     let defaults = el("button", "iv-defaults", "Defaults");
     let cancel = el("button", "iv-cancel", "Cancel");
@@ -196,6 +205,7 @@ function thePhotoGallerySettings() {
   }
 
   function open() {
+    if (gallery.openModal) gallery.openModal(box, close);   // (one dialog at a time)
     fill(gallery.settings);
     box.hidden = false;
     gear.classList.add("active");
@@ -206,6 +216,7 @@ function thePhotoGallerySettings() {
     box.hidden = true;
     gear.classList.remove("active");
     gear.blur();
+    if (gallery.modalClosed) gallery.modalClosed(box);
   }
 
   form.addEventListener("submit", (e) => {
@@ -226,7 +237,8 @@ function thePhotoGallerySettings() {
 
   return {
     init: (g) => { gallery = g; build(); },
-    menuitems: [{element: gear, click: () => (box.hidden ? open() : close())}],
+    // in the header's group about the viewer itself, before help
+    menuitems: [{element: gear, click: () => (box.hidden ? open() : close()), place: "meta"}],
     lighttable: [box],
   };
 }
