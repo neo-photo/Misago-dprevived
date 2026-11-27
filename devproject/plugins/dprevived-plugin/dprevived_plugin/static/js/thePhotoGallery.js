@@ -43,6 +43,7 @@ class thePhotoGallery {
     #pendingSpot = null;  // zoomed: the spot to show in the middle once the image's size is known
     #zoomLabelTimer = 0;  // hides the zoom level label
     #lastSpot = null;     // zoomed: the spot in the middle, kept up to date (window resizes)
+    #historyEntry = false;  // the open viewer has its own browser history entry (Back closes it)
     #afterFull = null;    // "only when zooming": what to do once the full-size image's size is known
     #touch = {pointers: new Map(), mode: "", lastTap: null, tapTimer: 0};  // touch gestures (#touchStart ...)
     #idleTimer = 0;   // fullscreen: hides the controls when the mouse rests
@@ -93,6 +94,9 @@ class thePhotoGallery {
         this.storage = {load: () => this.#load(), save: (changes) => this.#save(changes)};
         this.myId = "image-ov";
         this.useExif = true;
+        // the browser's / phone's Back button closes the viewer (its own history entry while
+        // open) instead of leaving the page
+        this.useHistory = true;
         this.addExif = false;
         this.cylce = true;
         this.clearOnRefresh = true;
@@ -349,6 +353,7 @@ class thePhotoGallery {
     ov.querySelectorAll(".backImage, .bufferImage").forEach((l) => l.addEventListener("scroll", () => {
         if (l.classList.contains("backImage") && ov.classList.contains("big")) this.#lastSpot = this.#spot();
     }, {passive: true}));
+    if (this.useHistory) this.#historyListen();
     window.addEventListener("resize", () => {
         if (ov.style.display != "none" && ov.classList.contains("big") && this.#lastSpot) this.#showSpot(this.#lastSpot);
         if (!ov.querySelector("div.album").classList.contains("hide")) this.#albumLayout();
@@ -538,7 +543,7 @@ class thePhotoGallery {
         a.textContent = name;
         if (postLink) {
             a.href = postLink;
-            a.addEventListener("click", (e) => { this.close(); });
+            a.addEventListener("click", (e) => { e.preventDefault(); this.close(a.href); });
         }
         info.appendChild(sep);
         info.appendChild(a);
@@ -986,6 +991,68 @@ class thePhotoGallery {
     this.zoomTo(z1, x, y);
   }
 
+  // ---- browser history: Back closes the viewer ----
+  // Opening adds a history entry for the same address (state {imageViewer: true}); Back
+  // goes to the entry before it, and the 'popstate' closes the viewer. Closing otherwise
+  // (X, Esc, swipe down) goes back over that entry itself, so it leaves no trace; closing to
+  // a post (the name link) puts the post's address in its place: thread, then thread#post.
+  // Image changes add no entries: Back closes, it does not step through images.
+  #historyPush() {
+    if (!this.useHistory || this.#historyEntry || !window.history || !history.pushState) return;
+    try {
+      history.pushState(Object.assign({}, history.state, {imageViewer: true}), "");
+      this.#historyEntry = true;
+    } catch (e) {}
+  }
+
+  #historyLeave(to) {
+    if (!this.#historyEntry) {
+      if (to) this.#goTo(to, false);
+      return;
+    }
+    this.#historyEntry = false;
+    if (to) this.#goTo(to, true);
+    else history.back();          // (its 'popstate' finds the viewer closed already)
+  }
+
+  // an address on this page: replacing the viewer's history entry (or as a new one), and
+  // scrolled to its anchor
+  #goTo(to, replace) {
+    let url = new URL(to, location.href);
+    let state = Object.assign({}, history.state);
+    delete state.imageViewer;
+    try {
+      if (replace) history.replaceState(state, "", url.href);
+      else history.pushState(state, "", url.href);
+    } catch (e) { location.href = url.href; return; }
+    let target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (target) target.scrollIntoView();
+  }
+
+  #historyListen() {
+    window.addEventListener("popstate", (e) => {
+      let ov = document.getElementById(this.myId);
+      let open = ov && ov.style.display != "none";
+      if (this.#historyEntry && open && !(e.state && e.state.imageViewer)) {
+        // Back while the viewer is open: its entry is gone - close
+        this.#historyEntry = false;
+        this.close();
+      }
+      else if (e.state && e.state.imageViewer && !open) {
+        // Forward into an old viewer entry (the viewer is closed): an ordinary entry now
+        let state = Object.assign({}, e.state);
+        delete state.imageViewer;
+        try { history.replaceState(state, ""); } catch (err) {}
+      }
+    });
+    // the page reloaded while the viewer was open: its entry is an ordinary one now
+    if (history.state && history.state.imageViewer) {
+      let state = Object.assign({}, history.state);
+      delete state.imageViewer;
+      try { history.replaceState(state, ""); } catch (e) {}
+    }
+  }
+
   // Phones in portrait: the gallery is one column (CSS). Its thumbnail width (--dp-iv-col-w)
   // is chosen so that about four 3:2 images fit the height of the gallery, within 65 - 85%
   // of its width: phones differ more in height than in width, so the number of thumbnails
@@ -1232,8 +1299,12 @@ class thePhotoGallery {
      document.querySelector("#" + this.myId).display= "block";
   }
 
-  close() {
+  // Close the viewer. "to": an address on this page to go to instead (e.g. "#post-123", the
+  // post an image is in): it takes the viewer's place in the history.
+  close(to) {
       let tElem = document.getElementById(this.myId);
+      if (tElem.style.display == "none") return;
+      this.#historyLeave(typeof to == "string" ? to : undefined);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       tElem.style.display='none';
       document.querySelectorAll("#" + this.myId +" .nav-ov button.active").forEach((e)=>{
@@ -1378,6 +1449,7 @@ class thePhotoGallery {
     // opened again in fullscreen if it was left in fullscreen (the click that opened it
     // still counts as the user's action the browser requires for real fullscreen)
     if (freshOpen) {
+        this.#historyPush();
         let m = this.settings.openIn == "last" ? this.storage.load().mode : this.settings.openIn;
         if (this.settings.modes.indexOf(m) < 0) m = this.settings.modes[0];
         this.setMode(m, false);

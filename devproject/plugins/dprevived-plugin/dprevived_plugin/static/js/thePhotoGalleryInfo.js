@@ -96,7 +96,8 @@ function thePhotoGalleryInfo() {
       let who = el(current.postLink ? "a" : "span", null, current.name);
       if (current.postLink) {
         who.href = current.postLink;
-        who.addEventListener("click", () => gallery.close());   // (the post, on this page)
+        // (the post, on this page; it takes the viewer's place in the browser history)
+        who.addEventListener("click", (e) => { e.preventDefault(); gallery.close(who.href); });
       }
       row("Posted by", who);
     }
