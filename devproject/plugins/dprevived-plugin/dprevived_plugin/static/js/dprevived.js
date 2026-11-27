@@ -177,6 +177,7 @@ function switchStyle(cvalue) {
     let d= new (Date)
     d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
     document.cookie ="dpreviedBGSet=" + cvalue + ";" + "expires="+d.toUTCString() + ";path=/;samesite=strict";
+    document.body.dataset.sclass = cvalue;
     changeStyle(global.styles[cvalue]);
 }
 
@@ -215,8 +216,11 @@ function swichBgOpt() {
 }
 
 function changeStyle(opts) {
-    let bodyElement = document.querySelector("#page-mount");
-     Object.entries(opts).forEach(([cl,val]) => {
+    document.querySelectorAll("#styleSwitch ul li").forEach(e=>e.classList.remove('active'));
+    let sel = "#styleSwitch ul li[data-value='"+ document.body.dataset.sclass +  "']";
+    document.querySelector(sel).classList.add('active');
+    let bodyElement = document.querySelector("#page-mount");     
+     Object.entries(opts).forEach(([cl,val]) => {  
         if (cl == "opacity" && val!="") {
             document.querySelectorAll(".panel-post").forEach((e) => {
             let vx="rgba(255,255,255," + val +")";
@@ -233,13 +237,9 @@ function changeStyle(opts) {
            bodyElement.style.backgroundColor = val;
         }
         if (cl == "fgcolor" && val!="") {
-            let bodyElement = document.querySelector("body");
-            let old = bodyElement.dataset.sclass;
-            if (old!=undefined && old !='' ) {
-               document.querySelector("body").classList.remove(old);
-            }
-            document.querySelector("body").classList.add(val);
-            document.querySelector("body").dataset.sclass = val;
+            document.body.classList.add(val);
+            if (val=='dark')document.body.classList.remove('light');
+            else document.body.classList.remove('dark');
         }
         if (cl == "bgurl") {
             if (val!="") {
@@ -254,8 +254,30 @@ function changeStyle(opts) {
 
 function startup(){ 
     //alert("3");
-    gallery.initGallery();
-    document.querySelectorAll(".exifrow").forEach((e) => {if (!e.classList.contains('exifbutton')) {e.classList.add('exifbutton');e.addEventListener('click',(e)=>{let tel = e.target; while (!tel.classList.contains("exifbutton")){tel=tel.parentElement};tel.classList.toggle('show')})}});
+    document.querySelectorAll(".exifrow").forEach((e) => {if (!e.classList.contains('exifbutton')) {
+    let toggle = (e)=>{let tel = e.target; while (!tel.classList.contains("exifbutton")){tel=tel.parentElement};tel.classList.toggle('show');e.preventDefault();e.stopPropagation()}
+    e.classList.add('exifbutton');
+    e.addEventListener('click', toggle);
+    let ovEl = e.querySelector(".exifOverlay")
+    //console.log(e.querySelector(".exifdown"));
+    if (e.querySelector(".exifdown") != null) {
+      //console.log(e.querySelector(".exifdown") != null);
+      document.querySelectorAll(".misago-markup a img[src^='" + e.dataset.url +  "']").forEach((imgEl) => {
+        let n = e.cloneNode(true);
+        n.classList.add("exifbig");
+        n.addEventListener('click', toggle);
+        imgEl.parentElement.appendChild(n);
+        imgEl.parentElement.addEventListener('click',gallery.clickImage);
+        imgEl.classList.add("exif");
+        let nOv = ovEl.cloneNode(true);
+        imgEl.parentElement.after(nOv);
+        gallery.addImage(imgEl);
+        });
+     }
+    }});
+ 
+     gallery.initGallery();   
+    
     document.querySelectorAll(".hoveropen").forEach((e)=>{e.addEventListener('click', (ev) => {
         let t = ev.target;
         //console.log(t);
@@ -278,34 +300,78 @@ function startup(){
          });
         //el.addEventListener('mouseout', (ev) => { document.querySelectorAll(".quickmenu .open").forEach((el)=>{el.classList.remove("open");});});
     });
+        let globalClick = (e) =>{e.stopPropagation();e.preventDefault();document.querySelector("#styleSwitch ul").style.display='none';};
+        let selectElement = document.querySelector("#styleSwitch ul");
+        Object.entries(global.styles).forEach(([key,val]) => {
+            let newdiv = document.createElement("li");
+            newdiv.dataset.value = key;
+            let divel = document.createElement("div");
+            let spanel = document.createElement("span");
+            spanel.appendChild(document.createTextNode(val.icon));
+            spanel.classList.add("material-icon");
+            //divel.appendChild(spanel);
+            divel.appendChild(document.createTextNode(val.name));
+            newdiv.appendChild(divel);
+            newdiv.addEventListener("click",(e)=>{let tel =e.target; while (!tel.hasAttribute("data-value")){tel=tel.parentElement}; switchStyle(tel.dataset.value);document.querySelector("#styleSwitch ul").style.display='none';e.stopPropagation();document.body.removeEventListener('click', globalClick ); });          
+            selectElement.appendChild(newdiv);
+        }); 
+    
     let dpreviedBGSet="";
     document.cookie.split(';').forEach((e)=> {let [name,value] = e.split("=",2); if (name.trim()=="dpreviedBGSet") dpreviedBGSet=value;});
     if (dpreviedBGSet!="") 
         {   
         changeStyle(global.styles[dpreviedBGSet]);
-        document.getElementById("styleSwitch").value = dpreviedBGSet;
+        //document.getElementById("styleSwitch").value = dpreviedBGSet;
         }
     else if (document.location.pathname.search("/2599/")>0) {
         document.querySelector("body").classList.add("dark");
     }
     else if (window.matchMedia('(prefers-color-scheme:dark').matches) {
         switchStyle('dark');
-        document.getElementById("styleSwitch").value = 'dark';
+        //document.getElementById("styleSwitch").value = 'dark';
     }
-    
-        let selectElement = document.querySelector("#styleSwitch");
-        Object.entries(global.styles).forEach(([key,val]) => {
-            let newdiv = document.createElement("option");
-            newdiv.value = key;
-            newdiv.appendChild(document.createTextNode(val.name));
-            selectElement.appendChild(newdiv);
-        });
-        selectElement.style.display="block";
-        selectElement.addEventListener('change',(e) =>{e.stopPropagation();e.preventDefault();
-                                                      let st = document.querySelector("#styleSwitch").selectedOptions[0].value;
-                                                      if (st!="") switchStyle(st);
-                                                      return false;
+  
+          let down = false; 
+        //selectElement.style.display="block";
+        let styleSwitch = document.getElementById("styleSwitch");
+        styleSwitch.addEventListener('contextmenu',(e) =>{e.stopPropagation();e.preventDefault();
+                                                      let ulel = styleSwitch.querySelector("ul");
+                                                      if (ulel.style.display=='none') {
+                                                        down = true;
+                                                        ulel.style.display='block';
+                                                        document.body.addEventListener('click', globalClick,{ once: true } );       
+                                                                                                                }
                                                       });
+        styleSwitch.addEventListener('click',(e) =>{e.stopPropagation();e.preventDefault();
+                                                      let ulel = styleSwitch.querySelector("ul");
+                                                      if (ulel.style.display=='none') {   
+                                                        if (document.body.dataset.sclass == "grey") {switchStyle("dark");}
+                                                        else if (document.body.dataset.sclass == "light") {switchStyle("grey");}
+                                                        else { switchStyle("light");}
+                                                        }
+                                                        else if (down == false) ulel.style.display='none';
+                                                        });                                                      
+
+        let holdTimer;
+
+        styleSwitch.addEventListener("pointerdown", () => {
+           down = false;
+          holdTimer = setTimeout(() => {
+            let ulel = styleSwitch.querySelector("ul");
+            if (ulel.style.display=='none') {
+              down = true;
+              ulel.style.display='block';
+              document.body.addEventListener('click', globalClick,{ once: true } );                  
+              }
+          }, 500); // 500 milliseconds for long hold
+        });
+
+        styleSwitch.addEventListener("pointerup", () => {                  
+          clearTimeout(holdTimer);
+          if (down == false) document.querySelector("#styleSwitch ul").style.display='none';          
+        });
+
+                                                      
         // set limit
          document.querySelectorAll("#limitSwitch").forEach((ee) =>ee.addEventListener('change',(e) =>{e.stopPropagation();e.preventDefault();
                                                       let st = document.querySelector("#limitSwitch").selectedOptions[0].value;

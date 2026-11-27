@@ -1713,7 +1713,8 @@ class thePhotoGallery {
   }
 
  refreshGallery(){
-        if (document.querySelectorAll(".exif").length>0) return;
+        // (no early return when some images are done already: each image is handled once -
+        // the "exif" class below - and posts loaded later must still get in)
         if (this.clearOnRefresh) {
             this.#ovImages = {}; 
             document.querySelector("#" + this.myId +" div.album").innerHTML = "";
