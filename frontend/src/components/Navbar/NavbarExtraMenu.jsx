@@ -15,7 +15,7 @@ export default function NavbarExtraMenu({ items }) {
         </li>
       ))}
        		<li className="switch">
-              <div id="styleSwitch"><span className="material-icon" ></span>
+              <div id="styleSwitch"><span className="material-icon" title="next style"></span><span className="style-drop" title="all styles"></span>
               <ul style={{display:'none'}}></ul>
               </div>
               </li>

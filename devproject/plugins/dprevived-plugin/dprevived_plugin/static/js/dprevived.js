@@ -372,6 +372,26 @@ function startup(){
         });
 
                                                       
+        // split button: the arrow part (.style-drop) opens / closes the list of all styles;
+        // the main part switches to the next style (right click and long press still open
+        // the list). Its pointer events stay here, so the long-press timer does not start.
+        let styleDrop = styleSwitch.querySelector(".style-drop");
+        if (styleDrop) {
+          ["pointerdown", "pointerup"].forEach((t) => styleDrop.addEventListener(t, (e) => e.stopPropagation()));
+          styleDrop.addEventListener("click", (e) => {
+            e.stopPropagation(); e.preventDefault();
+            let ulel = styleSwitch.querySelector("ul");
+            if (ulel.style.display == "none") {
+              ulel.style.display = "block";
+              document.body.addEventListener("click", globalClick, {once: true});
+            }
+            else {
+              ulel.style.display = "none";
+              document.body.removeEventListener("click", globalClick);
+            }
+          });
+        }
+
         // set limit
          document.querySelectorAll("#limitSwitch").forEach((ee) =>ee.addEventListener('change',(e) =>{e.stopPropagation();e.preventDefault();
                                                       let st = document.querySelector("#limitSwitch").selectedOptions[0].value;

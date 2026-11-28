@@ -728,3 +728,91 @@ body.dark #styleSwitch li[data-value^="dark"]::before {
 }
   
 
+/* Split button: the main part (the sun) switches to the next style, the arrow part
+   (.style-drop) opens the list of all styles; right click and long press still open it
+   too. A short line between them; each part has its own hover. */
+#styleSwitch {
+  width: 62px;                      /* the sun's part 1-35 px, the arrow's 34-62 px */
+  border-radius: 15px;
+}
+#styleSwitch:hover,
+body.dark #styleSwitch:hover {
+  background-color: transparent;
+}
+#styleSwitch > .material-icon {
+  top: 0;
+  left: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 33px;
+  border-radius: 15px 0 0 15px;
+}
+#styleSwitch > .style-drop {
+  position: absolute;
+  top: 0;
+  left: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 28px;                      /* to the button's right edge */
+  height: 33px;
+  border-radius: 0 15px 15px 0;
+}
+#styleSwitch > .style-drop::before {
+  content: "keyboard_arrow_down";
+  margin-left: 1px;                 /* the arrow 1 px after the line */
+  padding-top: 3px;
+  font-family: "Material Icons";
+  font-size: 20px;
+  line-height: 1;
+  color: hsla(40, 90%, 42%, 0.7);   /* the sun's colour, a bit lighter */
+  /* the icon font draws an icon for its name through a ligature: on by default, set as
+     Misago's .material-icon does in case something turns ligatures off */
+  -webkit-font-feature-settings: "liga";
+  font-feature-settings: "liga";
+}
+body[data-sclass="grey"] #styleSwitch > .style-drop::before {
+  color: hsla(30, 5%, 38%, 0.7);
+}
+body.dark #styleSwitch > .style-drop::before {
+  color: rgba(200, 181, 148, 0.7);
+}
+/* the line: a lighter shade of the forum's grey (navbar links #8993a4); in dark a darker
+   shade of its copper (rgb(200, 181, 148)) */
+#styleSwitch > .style-drop::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background-color: #c1c7d0;
+}
+body.dark #styleSwitch > .style-drop::after {
+  background-color: rgb(135, 111, 69);
+}
+@media (hover: hover) {
+  #styleSwitch:hover {
+    background-color: rgba(17, 24, 39, 0.04);
+  }
+  #styleSwitch > .material-icon:hover,
+  #styleSwitch > .style-drop:hover {
+    background-color: rgba(17, 24, 39, 0.05);
+  }
+  body.dark #styleSwitch:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  body.dark #styleSwitch > .material-icon:hover,
+  body.dark #styleSwitch > .style-drop:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+  }
+}
+/* the list open: the arrow part pressed */
+#styleSwitch:has(> ul[style*="block"]) > .style-drop {
+  background-color: rgba(17, 24, 39, 0.1);
+}
+body.dark #styleSwitch:has(> ul[style*="block"]) > .style-drop {
+  background-color: rgba(255, 255, 255, 0.12);
+}
