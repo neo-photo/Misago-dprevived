@@ -36,6 +36,9 @@
       {% endblock og-tags %}
       {% if theme.include_defaults %}
         <link href="{% static 'misago/css/misago.css' %}" rel="stylesheet">
+      {% else %}
+        {# our theme (custom-css less39, built by its tools/build_less39.py) in place of misago.css, when the active admin CP theme has no parent; that theme's files load last, as overrides #}
+        <link href="/static/css/the-photo.css?v{{settings.forum_version}}.{{dprevived.Version}}" rel="stylesheet">
       {% endif %}
       <link rel="stylesheet" href="/static/css/thePhotoGallery.css?v{{settings.forum_version}}.{{dprevived.Version}}">
       <link rel="stylesheet" href="/static/css/default.css?v{{settings.forum_version}}.{{dprevived.Version}}">      
