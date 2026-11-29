@@ -114,7 +114,7 @@ class thePhotoGallery {
   }
 
   bootstrapHtml() {
-  const template ='<!DOCTYPE html><html><body><div class="head">        <div class="exifOverlay"></div>        <div class="nav-ov">            <a href="" target="_blank" title="download preview version" style="display:none;" class="ext" ><button class="btn-default btn btn-outline btn-image-ov" ><span class="material-icon">picture_in_picture</span></button></a>            <a href="" target="_blank" title="download big version" class="download" ><button class="btn-default btn btn-outline btn-image-ov" ><span class="material-icon">file_download</span></button></a>            <button data-class="slideshow" title="run slideshow" class="btn-default btn-outline btn btn-image-ov btn-css radio-btn size"><span class="material-icon">slideshow</span></button>            <button data-class="album" title="show gallery" class="btn-default btn-outline btn btn-image-ov btn-css radio-btn size"><span class="material-icon">photo_album</span></button>            <button data-class="big" title="zoom in / out" class="btn-default btn-outline btn btn-image-ov btn-css radio-btn size"><span class="material-icon">zoom_in</span></button>            <button data-class="full" title="fullscreen mode" class="btn-default btn-outline  btn btn-image-ov btn-css"><span class="material-icon">fullscreen</span></button>            <button data-class="close" title="close popup" class="btn-default btn btn-block btn-image-ov btn-css"><span class="material-icon">close</span></button>        </div>    </div></body></html>';
+  const template ='<!DOCTYPE html><html><body><div class="head">        <div class="exifOverlay2"></div>        <div class="nav-ov">            <a href="" target="_blank" title="download preview version" style="display:none;" class="ext" ><button class="btn-default btn btn-outline btn-image-ov" ><span class="material-icon">picture_in_picture</span></button></a>            <a href="" target="_blank" title="download big version" class="download" ><button class="btn-default btn btn-outline btn-image-ov" ><span class="material-icon">file_download</span></button></a>            <button data-class="slideshow" title="run slideshow" class="btn-default btn-outline btn btn-image-ov btn-css radio-btn size"><span class="material-icon">slideshow</span></button>            <button data-class="album" title="show gallery" class="btn-default btn-outline btn btn-image-ov btn-css radio-btn size"><span class="material-icon">photo_album</span></button>            <button data-class="big" title="zoom in / out" class="btn-default btn-outline btn btn-image-ov btn-css radio-btn size"><span class="material-icon">zoom_in</span></button>            <button data-class="full" title="fullscreen mode" class="btn-default btn-outline  btn btn-image-ov btn-css"><span class="material-icon">fullscreen</span></button>            <button data-class="close" title="close popup" class="btn-default btn btn-block btn-image-ov btn-css"><span class="material-icon">close</span></button>        </div>    </div></body></html>';
   const template2='<!DOCTYPE html><html><body>    <div class="lighttable">        <div class="album hide"></div>        <div class="nav nav-prev dprev-btn" ><span class="material-icon left">keyboard_arrow_left</span><span class="hide material-icon down">keyboard_arrow_down</span></div>        <div class="nav nav-next dprev-btn" ><span class="material-icon right">keyboard_arrow_right</span><span class="hide material-icon up">keyboard_arrow_up</span></div>            <div class="backImage">            <img class="picture" draggable="false" >        </div>         <div class="bufferImage"><img class="picture" draggable="false" > <svg version="1.1" viewBox="-58 -58 116 116" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"> <!-- https://freesvg.org/1544764567 -->   <style>.shadow {font-size:12px;filter: drop-shadow(3px 3px 5px rgb(255,255,255));}</style> <text x="-20" y="5" class="shadow" fill="#000">preview</text> <g stroke-linecap="round" stroke-width="15"> <path id="a" d="m0 35 0,14"/> <use transform="rotate(210)" xlink:href="#a" stroke="#f0f0f0"/> <use transform="rotate(240)" xlink:href="#a" stroke="#ebebeb"/> <use transform="rotate(270)" xlink:href="#a" stroke="#d3d3d3"/> <use transform="rotate(300)" xlink:href="#a" stroke="#bcbcbc"/> <use transform="rotate(330)" xlink:href="#a" stroke="#a4a4a4"/> <use transform="rotate(0)" xlink:href="#a" stroke="#8d8d8d"/> <use transform="rotate(30)" xlink:href="#a" stroke="#757575"/> <use transform="rotate(60)" xlink:href="#a" stroke="#5e5e5e"/> <use transform="rotate(90)" xlink:href="#a" stroke="#464646"/> <use transform="rotate(120)" xlink:href="#a" stroke="#2f2f2f"/> <use transform="rotate(150)" xlink:href="#a" stroke="#171717"/> <use transform="rotate(180)" xlink:href="#a" stroke="#33a"/> <animateTransform attributeName="transform" begin="0s" dur="16s" type="rotate" from="0 0 0" to="360 0 0" repeatCount="indefinite" /> </g> </svg>       </div>    </div></body></html>';
     let parser = new DOMParser();
     let code = parser.parseFromString(template, 'text/html');
@@ -157,7 +157,7 @@ class thePhotoGallery {
   }
 
   setTitle(value=""){
-     document.querySelector("#" + this.myId + ".exifoverlay").innerHTML = value;
+     document.querySelector("#" + this.myId + ".exifoverlay2").innerHTML = value;
   }
 
   registerPlugin(name,values) {
@@ -310,7 +310,8 @@ class thePhotoGallery {
     //console.log(src);
     let path = "#" + this.myId +" .album img[src='" + imageSrc + "']";
     document.querySelectorAll(path).forEach((e)=>e.classList.add("cur")); 
-    iOvE.querySelector(".exifOverlay").innerHTML = "";
+    iOvE.querySelector(".exifOverlay2").innerHTML = "";
+    iOvE.querySelector(".exifdown").innerHTML = "";
     
     let bigSrc = imageSrc;
     //console.log(this.#ovImages[imageSrc] );
@@ -342,7 +343,7 @@ class thePhotoGallery {
     iOvE.dataset.pos = iPos;
     this.ivChangeNav(iPos, iOvE);
     this.#showInfo(imageSrc, iPos, iOvE);
-    if (this.useExif) this.makeExif(iOvImg.src, iOvE.querySelector(".exifOverlay"));    
+    if (this.useExif) this.makeExif(iOvImg.src, iOvE.querySelector(".exifOverlay2"));    
 }
 
  switchImage(e) {
@@ -541,15 +542,21 @@ class thePhotoGallery {
             let line1 = this.#cache.exif[src].line1;
             let line2 = this.#cache.exif[src].line2;
             elem.innerHTML = line1 + line2 ;
-            let spSrc = src.split('?')[0]
-            spSrc = spSrc.split(window.location.host,2)
-            if (spSrc.length>1) {
-              src = spSrc[1]
-            }
-            else src = spSrc[0]
-            let sel =".misago-markup a[href^='" + src +  "']";
-            let a = document.querySelector(sel);
-            if (a != undefined) {let newEl=a.parentElement.querySelector(".exifbig").cloneNode(true);elem.parentElement.appendChild(newEl) ;}
+            if (elem.classList.contains("exifOverlay2")) {         
+              let spSrc = src.split('?')[0]
+              spSrc = spSrc.split(window.location.host,2)
+              if (spSrc.length>1) {
+                src = spSrc[1]
+              }
+              else src = spSrc[0]
+              let sel =".misago-markup a[href^='" + src +  "']";
+              let a = document.querySelector(sel);
+              let newEl = "";
+              if (a != undefined) {              
+                newEl = a.querySelector(".exifdown").innerHTML;
+                }
+              elem.parentElement.querySelector(".exifdown").innerHTML = newEl;
+                            }
             }
             else {
                 this.#cache.exif[src].elems.push(elem);
@@ -616,28 +623,38 @@ class thePhotoGallery {
     		    exifCache[img.src].line1 = line1;
     		    exifCache[img.src].line2 = line2;
     		    exifCache[img.src].ready = true;
-    		    let exifrowshtml = '<button><span class="material-icon" >info_outline</span></button>';
+    		    let exifrowshtml = '<button><span class="material-icon" >info_outline</span></button><div class="exifdown">';
+    		    let exifdownhtml = '';
     		    let isExif = false;
     		    exifToStore.forEach((e)=> {
     		      let val = EXIF.getTag(this, e);
     		      if (val != undefined ) {isExif = true; 
       		      if (e == "FNumber") val = val.toFixed(1);
       		      if (e == "ExposureTime" && val<1) val = (1/val).toFixed(0);
-      		      exifrowshtml +='<div class="exifdown"><div >' + e +':'+  val + ' </div></div>'}
+      		      exifdownhtml +='<div >' + e +':'+  val + ' </div>'}
     		    });
-    		    let exifrows = document.createElement("div");
-    		    exifrows.classList.add("exifrow");
-    		    exifrows.classList.add("exifbutton");
-     		    exifrows.classList.add("exifbig");
+    		    
+    		    let exifrows;
     		    if (isExif) {
-              exifrows.innerHTML = exifrowshtml;            
+      		    exifrows = document.createElement("div");
+      		    exifrows.classList.add("exifrow");
+      		    exifrows.classList.add("exifbutton");
+       		    exifrows.classList.add("exifbig");
+              exifrows.innerHTML = exifrowshtml + exifdownhtml +"</div>" ;            
               exifrows.addEventListener("click",toggle);
              }
             
     		    while (exifCache[img.src].elems.length>0) {
       		    let ediv = exifCache[img.src].elems.pop();
               ediv.innerHTML = line1 + line2;
-              ediv.previousElementSibling.appendChild(exifrows);
+              if (isExif) {
+                let start = ediv.previousElementSibling;
+                let exifdown = start.querySelector(".exifdown");
+                if (exifdown == null) 
+                  {ediv.previousElementSibling.appendChild(exifrows)}
+                else    
+                  {exifdown.innerHTML=exifdownhtml}
+               }
               }
              
             });

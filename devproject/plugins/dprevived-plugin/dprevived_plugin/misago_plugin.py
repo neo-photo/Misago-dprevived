@@ -3,8 +3,9 @@ from django.db import connection
 from django.http import JsonResponse
 from devproject import settings
 from misago import MisagoPlugin
-from api import dprevived
-
+#from api import dprevived_plugin
+from .version import version
+from .api.dprevived import *
 
 def dictfetchall(cursor):
     """
@@ -81,15 +82,15 @@ def mark_category_read(request, category_pk):
     return JsonResponse({"read":lines, "threads":threads,"user": request.user.id})
 
 
-manifest = MisagoPlugin(
+manifest =  MisagoPlugin(
     name="Plugin for the-photo.org",
     description="This plugin has all addons for the-photo.org",
     license="??",
     icon="fa fa-wrench",
     color="#9b59b6",
-    version="0.1pre",
+    version="0.%s"%version,
     author="neo-photo",
-    homepage="https://the-photo.org",
+    homepage="https://forum.the-photo.org",
     repo="https://github.com/neo-photo/Misago-dprevived",
 )
 

@@ -230,6 +230,7 @@ html:has(#image-ov.full:not([style*="none"])) {
   height: var(--dp-iv-head-h);
   background-color: var(--dp-iv-head-bg);
   transition: opacity 0.5s;
+  justify-content: space-between;
 }
 #image-ov.full .head {
   background-color: var(--dp-iv-head-bg-full);
