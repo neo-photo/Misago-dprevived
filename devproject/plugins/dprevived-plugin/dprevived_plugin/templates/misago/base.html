@@ -37,6 +37,10 @@
       {% if theme.include_defaults %}
         <link href="{% static 'misago/css/misago.css' %}" rel="stylesheet">
       {% endif %}
+      <link rel="stylesheet" href="/static/css/thePhotoGallery.css?v{{settings.forum_version}}.{{dprevived.Version}}">
+      <link rel="stylesheet" href="/static/css/thePhotoGallerySettings.css?v{{settings.forum_version}}.{{dprevived.Version}}">
+      <link rel="stylesheet" href="/static/css/thePhotoGalleryInfo.css?v{{settings.forum_version}}.{{dprevived.Version}}">
+      <link rel="stylesheet" href="/static/css/default.css?v{{settings.forum_version}}.{{dprevived.Version}}">      
       {% for css_url in theme.styles %}
         <link href="{{ css_url }}" rel="stylesheet">
       {% endfor %}
@@ -77,10 +81,6 @@
       {% endif %}
 <script src="/static/js/styles.js?v{{settings.forum_version}}.{{dprevived.Version}}"></script>
 <script src="/static/js/exif.js"></script>
-<link rel="stylesheet" href="/static/css/default.css?v{{settings.forum_version}}.{{dprevived.Version}}">
-<link rel="stylesheet" href="/static/css/thePhotoGallery.css?v{{settings.forum_version}}.{{dprevived.Version}}">
-<link rel="stylesheet" href="/static/css/thePhotoGallerySettings.css?v{{settings.forum_version}}.{{dprevived.Version}}">
-<link rel="stylesheet" href="/static/css/thePhotoGalleryInfo.css?v{{settings.forum_version}}.{{dprevived.Version}}">
   </head>
   <body data-sclass="{{dprevived.BodyClass}}" class="misago-{% if user.is_authenticated %}authenticated{% else %}anonymous{% endif %}{% if misago_agreement %} agreement-overlay-visible{% endif %} {{dprevived.BodyClass}}">
     {% if settings.google_tracking_id %}

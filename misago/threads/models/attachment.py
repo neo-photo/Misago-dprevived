@@ -14,8 +14,8 @@ import pillow_heif
 from ...conf import settings
 from ...core.utils import slugify
 from ...plugins.models import PluginDataModel
-from ...thePhoto.exif import makeExif
-from ...thePhoto.exif import makeIcc
+from dprevived_plugin.exif import makeExif
+from  dprevived_plugin.exif import makeIcc
 
 Image.MAX_IMAGE_PIXELS = 250_000_000
 
