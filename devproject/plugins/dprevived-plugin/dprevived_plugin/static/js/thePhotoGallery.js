@@ -247,21 +247,24 @@ class thePhotoGallery {
 
   // EXIF tags of an image (promise of an object: Make, Model, LensModel, FNumber,
   // ExposureTime, ISOSpeedRatings, FocalLength, FocalLengthIn35mmFilm, DateTimeOriginal,
-  // PixelXDimension ...; {} when there are none). Read from the preview, which carries the
-  // original's EXIF - no full-size download. Replace exifSource(src) to take them from
-  // elsewhere (e.g. the forum's database).
+  // PixelXDimension ...; {} when there are none, or the file cannot be read). Read from
+  // the preview, which carries the original's EXIF - no full-size download. Replace
+  // exifSource(src) to take them from elsewhere (e.g. the forum's database).
   exifData(src) {
     if (!(src in this.#exifTags)) this.#exifTags[src] = Promise.resolve(this.exifSource(src)).catch(() => ({}));
     return this.#exifTags[src];
   }
+  // The file is fetched here and exif.js only parses it: exif.js's own request has no
+  // error handler, so an image from another site that does not allow reading it (CORS)
+  // left it - and the info panel - waiting forever. A blocked or failed fetch now means
+  // "no tags" at once. (The preview was just shown, so it usually comes from the cache.)
   exifSource(src) {
-    return new Promise((ok) => {
-      if (typeof EXIF == "undefined") { ok({}); return; }
-      let img = new Image();
-      img.onload = () => { try { EXIF.getData(img, function () { ok(EXIF.getAllTags(this) || {}); }); } catch (e) { ok({}); } };
-      img.onerror = () => ok({});
-      img.src = src;
-    });
+    if (typeof EXIF == "undefined" || !window.fetch) return Promise.resolve({});
+    return fetch(src).then((r) => (r.ok ? r.blob() : null)).then((blob) => new Promise((ok) => {
+      if (!blob) { ok({}); return; }
+      try { EXIF.getData(blob, function () { ok(EXIF.getAllTags(this) || {}); }); }
+      catch (e) { ok({}); }
+    })).catch(() => ({}));
   }
 
   // One dialog at a time: a dialog (help, a plugin's) being opened tells the viewer, with

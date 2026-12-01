@@ -83,9 +83,9 @@ function thePhotoGalleryInfo() {
       else v.appendChild(value);
       list.appendChild(v);
     };
+    // (no EXIF, or the image's site does not let it be read: no EXIF rows at all)
     if (tags == null) row("EXIF", "reading...");
-    else if (!Object.keys(tags).length) row("EXIF", "none in this image");
-    else {
+    else if (Object.keys(tags).length) {
       row("Camera", camera(tags));
       row("Lens", (tags.LensModel || "").trim());
       row("Exposure", exposure(tags));
@@ -105,18 +105,28 @@ function thePhotoGalleryInfo() {
     panel.appendChild(list);
   }
 
-  // show the current image's details (EXIF as soon as it is read)
-  function update() {
+  // show the current image's details (EXIF as soon as it is read). On an image change
+  // (opening: false) the previous content stays until the new EXIF is there - showing
+  // "reading..." for the few milliseconds a first read takes made the panel shrink and
+  // grow back, a visible blink; "reading..." comes only when reading takes longer.
+  let waiting = 0;
+  function update(opening) {
     if (!isOpen() || !current) return;
     let shown = current;
-    render(null);
-    gallery.exifData(shown.src).then((tags) => { if (shown == current && isOpen()) render(tags || {}); });
+    clearTimeout(waiting);
+    if (opening) render(null);
+    else waiting = setTimeout(() => { if (shown == current && isOpen()) render(null); }, 300);
+    gallery.exifData(shown.src).then((tags) => {
+      if (shown != current || !isOpen()) return;
+      clearTimeout(waiting);
+      render(tags || {});
+    });
   }
 
   function open() {
     panel.hidden = false;
     button.classList.add("active");
-    update();
+    update(true);
   }
   function close() {
     panel.hidden = true;
