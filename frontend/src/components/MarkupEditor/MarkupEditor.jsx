@@ -48,11 +48,21 @@ class MarkupEditor extends React.Component {
     this.setState({ loading: false, preview: false })
   }
 
+  // Firefox on Windows only dispatches "drop" for files on the textarea if
+  // "dragenter"/"dragover" are cancelled; Chromium drops them regardless.
+  onDragOver = (event) => {
+    if (!isFileDrag(event)) return
+
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "copy"
+  }
+
   onDrop = (event) => {
+    // Leave text drags (moving text within the textarea) to the browser.
+    if (!event.dataTransfer.files || !event.dataTransfer.files.length) return
+
     event.preventDefault()
     event.stopPropagation()
-
-    if (!event.dataTransfer.files) return
 
     const { onAttachmentsChange: setState } = this.props
 
@@ -128,6 +138,8 @@ class MarkupEditor extends React.Component {
             }
           }}
           onChange={this.props.onChange}
+          onDragEnter={this.onDragOver}
+          onDragOver={this.onDragOver}
           onDrop={this.onDrop}
           onFocus={() => this.setState({ focused: true })}
           onPaste={this.onPaste}
@@ -160,6 +172,17 @@ class MarkupEditor extends React.Component {
       />
     </div>
   )
+}
+
+function isFileDrag(event) {
+  const types = event.dataTransfer && event.dataTransfer.types
+  if (!types) return false
+
+  // DOMStringList in older Firefox, an array elsewhere.
+  for (let i = 0; i < types.length; i++) {
+    if (types[i] === "Files") return true
+  }
+  return false
 }
 
 function setMentions(props, element) {
