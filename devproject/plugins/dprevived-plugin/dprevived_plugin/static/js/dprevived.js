@@ -259,7 +259,9 @@ function startup(){
           imgEl.parentElement.after(nOv);
           gallery.addImage(imgEl);
           //console.log("exifchahe add", e.dataset.url);
-          gallery.setExifData(e.dataset.url,{"ready":true,"line1":ovEl.childNodes[0].outerHTML, "line2":ovEl.childNodes[1].outerHTML, "elem" :imgEl.parentElement  ,"elems": []});  
+          let line2 = "";
+          if (ovEl.children.length>1)  { line2 = ovEl.children[1].outerHTML;}
+          gallery.setExifData(imgEl.getAttribute("src"),{"ready":true,"line1":ovEl.children[0].outerHTML, "line2":line2, "elem" :imgEl.parentElement  ,"elems": []});  
           });
      }
     }});

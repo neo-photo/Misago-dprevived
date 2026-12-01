@@ -192,7 +192,7 @@ class thePhotoGallery {
                                               if (document.querySelector("#" + this.myId +" button[data-class='slideshow']").classList.contains("active") ) {
                                                document.querySelector("#" + this.myId +" div.nav-next").click();}
                                               else if (t.getAttribute("src") != this.absPath + this.errorImage) {
-                                                  console.log(t.src, this.absPath + this.errorImage);
+                                                  //console.log(t.src, this.absPath + this.errorImage);
                                                   t.src = this.absPath + this.errorImage; //window.location.origin
                                                   t.classList.add("lost");
                                                   }
@@ -328,14 +328,16 @@ class thePhotoGallery {
     iOvE.querySelector(".exifOverlay2").innerHTML = "";
     iOvE.querySelector(".exifdown").innerHTML = "";
     if (this.useExif) {
-      //console.log(imageSrc);
+      //console.log("overlay",imageSrc);
       if (imageSrc in this.#cache.exif) {
         //console.log(this.#cache.exif[imageSrc])
         let cElem = this.#cache.exif[imageSrc];
         iOvE.querySelector(".exifOverlay2").innerHTML = cElem.line1 + cElem.line2 ;
         if (cElem.elem != null) iOvE.querySelector(".exifdown").innerHTML = cElem.elem.querySelector(".exifdown").innerHTML;
       }
-      else this.makeExif(bigSrc, iOvE.querySelector(".exifOverlay2"));    
+      else {
+      //console.log("get exif:",bigSrc)
+      this.makeExif(bigSrc, iOvE.querySelector(".exifOverlay2"));}    
     }
     
     //console.log(imageSrc, bigSrc, iOvImg.src);
@@ -525,7 +527,7 @@ class thePhotoGallery {
     }
     setTimeout((e)=>{
       document.querySelector("#" + this.myId +" .bufferImage").classList.add("dohide");  
-      document.querySelector("#" + this.myId +" .bufferImage").classList.remove("lost");  
+      document.querySelector("#" + this.myId +" .bufferImage img").classList.remove("lost");  
       document.querySelector("#" + this.myId +" .backImage").classList.add("unhide");
       },10);
 }
@@ -559,12 +561,12 @@ getExifCache() {
             //console.log("exim in cache",src);
             if (elem.classList.contains("exifOverlay2")) {         
               //console.log("ov2");
-              let spSrc = src.split('?')[0]
+              /*let spSrc = src.split('?')[0]
               spSrc = spSrc.split(window.location.host,2)
               if (spSrc.length>1) {
                 src = spSrc[1]
               }
-              else src = spSrc[0]
+              else src = spSrc[0]*/
               let sel =".misago-markup a[href^='" + src +  "']";
               let a = document.querySelector(sel);
               let newEl = "";
