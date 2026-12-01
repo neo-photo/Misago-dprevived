@@ -689,6 +689,10 @@ body.dark #styleSwitch > .material-icon::before {
 }
 #styleSwitch li.active {
   font-weight: 600;
+  color: inherit;                   /* not the old rule's black (above): the menu's colour */
+}
+body.dark #styleSwitch li.active {
+  color: rgb(246, 224, 185);        /* dark: the forum's main text, brighter than the rest */
 }
 /* each theme's icon before its name (the click still lands on the li) */
 #styleSwitch li::before {

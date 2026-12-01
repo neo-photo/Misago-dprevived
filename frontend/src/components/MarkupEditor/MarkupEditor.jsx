@@ -64,6 +64,13 @@ class MarkupEditor extends React.Component {
     }
   }
 
+onDragOver = (event) => {
+  if (event.dataTransfer.types.includes("Files")) {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "copy"
+  }
+}
+
   onPaste = (event) => {
     const { onAttachmentsChange: setState } = this.props
 
@@ -132,6 +139,8 @@ class MarkupEditor extends React.Component {
           onFocus={() => this.setState({ focused: true })}
           onPaste={this.onPaste}
           onBlur={() => this.setState({ focused: false })}
+          onDragEnter={this.onDragOver}
+          onDragOver={this.onDragOver}
         />
       )}
       {this.props.attachments.length > 0 && (
