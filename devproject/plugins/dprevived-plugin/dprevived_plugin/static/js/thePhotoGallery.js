@@ -85,7 +85,7 @@ class thePhotoGallery {
         this.css = '/css/thePhotoGallery.css';
         this.transitions = ['flip','none','fade','slide','drop'];
         this.curTransition = 'flip';
-        this.clickImage =(e) =>{  e.stopPropagation();e.preventDefault();this.openImage(e.target.src);return false;};
+        this.clickImage =(e) =>{  e.stopPropagation();e.preventDefault();this.openImage(e.target.getAttribute("src"));return false;};
         
     }
 
@@ -170,7 +170,6 @@ class thePhotoGallery {
   
   initGallery(){
     //alert("g4");
-
     if (this.absPath[0] in [".","/"]) {console.error("Error wrong absPath:",this.absPath)}
     if (this.bootstrap.indexOf("html")>-1 && document.querySelector('#' + this.myId) == undefined) {this.bootstrapHtml();}
     if (this.bootstrap.indexOf("css")>-1) {this.bootstrapCss()}
@@ -212,13 +211,15 @@ class thePhotoGallery {
     document.querySelectorAll("#" + this.myId +" div.nav").forEach(
     (e) => { e.addEventListener('click',(e) =>{this.switchImage(e);return false;});}
     );
-    // header: position and poster (.iv-info, #showInfo) before the EXIF line
+    
+    // header: position and poster (.iv-info, showInfo) before the EXIF line
     let head = document.querySelector("#" + this.myId + " .head");
     if (head && !head.querySelector(".iv-info")) {
         let info = document.createElement("div");
         info.className = "iv-info";
         head.insertBefore(info, head.firstChild);
     }
+
     Object.values(this.#plugins).forEach((plugin) => {
       if ("init" in plugin) {plugin.init()}
       if ("menuitems" in plugin) {
@@ -277,7 +278,7 @@ class thePhotoGallery {
 }
 
   preview() {
-    console.log("preview");
+    //console.log("preview");
     document.querySelector("#" + this.myId +" .backImage").classList.add("unhide");
     document.querySelector("#" + this.myId +" .bufferImage").classList.add("dohide");
   }
@@ -310,9 +311,7 @@ class thePhotoGallery {
     //console.log(src);
     let path = "#" + this.myId +" .album img[src='" + imageSrc + "']";
     document.querySelectorAll(path).forEach((e)=>e.classList.add("cur")); 
-    iOvE.querySelector(".exifOverlay2").innerHTML = "";
-    iOvE.querySelector(".exifdown").innerHTML = "";
-    
+        
     let bigSrc = imageSrc;
     //console.log(this.#ovImages[imageSrc] );
     if (this.#ovImages[imageSrc] != ""   ) {   
@@ -326,10 +325,23 @@ class thePhotoGallery {
             mylink.style.display = "none";    
        }
     }
+    iOvE.querySelector(".exifOverlay2").innerHTML = "";
+    iOvE.querySelector(".exifdown").innerHTML = "";
+    if (this.useExif) {
+      //console.log(imageSrc);
+      if (imageSrc in this.#cache.exif) {
+        //console.log(this.#cache.exif[imageSrc])
+        let cElem = this.#cache.exif[imageSrc];
+        iOvE.querySelector(".exifOverlay2").innerHTML = cElem.line1 + cElem.line2 ;
+        if (cElem.elem != null) iOvE.querySelector(".exifdown").innerHTML = cElem.elem.querySelector(".exifdown").innerHTML;
+      }
+      else this.makeExif(bigSrc, iOvE.querySelector(".exifOverlay2"));    
+    }
+    
     //console.log(imageSrc, bigSrc, iOvImg.src);
     iOvE.querySelector(".bufferImage").classList.remove("dohide");
     iOvE.querySelector(".bufferImage").style.backgroundImage = "url('"+ iOvImg.src +"')"; 
-    iOvE.querySelector(".bufferImage").src = iOvImg.src;
+    iOvE.querySelector(".bufferImage").src = iOvImg.getAttribute("src");
     iOvE.style.display = "block";
     iOv.classList.remove("unhide");
     iOvE.classList.add("progress");
@@ -342,8 +354,7 @@ class thePhotoGallery {
     //console.log(imageSrc,iPos);
     iOvE.dataset.pos = iPos;
     this.ivChangeNav(iPos, iOvE);
-    this.#showInfo(imageSrc, iPos, iOvE);
-    if (this.useExif) this.makeExif(iOvImg.src, iOvE.querySelector(".exifOverlay2"));    
+    this.showInfo(imageSrc, iPos, iOvE);
 }
 
  switchImage(e) {
@@ -389,7 +400,7 @@ class thePhotoGallery {
   // (#post-<id>: no page reload; the gallery only has this page's images anyway).
   // Tooltip: the file's original name (from the post's attachment list), else the last
   // part of its address.
-  #showInfo(src, iPos, ov) {
+  showInfo(src, iPos, ov) {
     let info = ov.querySelector(".iv-info");
     if (!info) return;
     info.textContent = "";
@@ -513,26 +524,29 @@ class thePhotoGallery {
              , this.timeout); 
     }
     setTimeout((e)=>{
-      document.querySelector("#" + this.myId +" .bufferImage").classList.add("dohide");
-      document.querySelector("#" + this.myId +" .backImage").classList.remove("lost");    
+      document.querySelector("#" + this.myId +" .bufferImage").classList.add("dohide");  
+      document.querySelector("#" + this.myId +" .bufferImage").classList.remove("lost");  
       document.querySelector("#" + this.myId +" .backImage").classList.add("unhide");
       },10);
 }
 
  addImage(el) {
-     //console.log(src,big);
-     if (!(el.src in this.#ovImages)) {
+     if (!(el.getAttribute("src") in this.#ovImages)) {
         let pe = el.parentElement;
         let big = "";
         if (pe.hasAttribute("href")) big = pe.href;
-        this.#ovImages[el.src] = big; 
-        this.#ovEls[el.src] = el;
+        this.#ovImages[el.getAttribute("src")] = big; 
+        this.#ovEls[el.getAttribute("src")] = el;
         let gal = document.querySelector("#" + this.myId +" div.album");
         let nImg = document.createElement("img");
-        nImg.src = el.src;
-        nImg.addEventListener('click',(e) =>{this.openImage(el.src)});
+        nImg.src = el.getAttribute("src");
+        nImg.addEventListener('click',(e) =>{this.openImage(el.getAttribute("src"))});
         gal.appendChild(nImg);     
      }
+}
+
+getExifCache() {
+  return this.#cache.exif;
 }
     
  makeExif(src, elem) {
@@ -542,7 +556,9 @@ class thePhotoGallery {
             let line1 = this.#cache.exif[src].line1;
             let line2 = this.#cache.exif[src].line2;
             elem.innerHTML = line1 + line2 ;
+            //console.log("exim in cache",src);
             if (elem.classList.contains("exifOverlay2")) {         
+              //console.log("ov2");
               let spSrc = src.split('?')[0]
               spSrc = spSrc.split(window.location.host,2)
               if (spSrc.length>1) {
@@ -553,26 +569,30 @@ class thePhotoGallery {
               let a = document.querySelector(sel);
               let newEl = "";
               if (a != undefined) {              
+                //console.log("no a elem");
                 newEl = a.querySelector(".exifdown").innerHTML;
                 }
               elem.parentElement.querySelector(".exifdown").innerHTML = newEl;
                             }
             }
             else {
+                //console.log("exim cached not ready ",src)      
                 this.#cache.exif[src].elems.push(elem);
             }
       }
+      else {
+      console.log("exim no elem ",src)
+      }
     }
     else {
-        //console.log("fail",src)
-        this.#cache.exif[src] = {"ready":false,"line1":"", "line2":"", "elems": []};
+        this.setExifData(src, {"ready":false,"line1":"", "line2":"", "elem" : null ,"elems": []});        
         if (elem!= null) {this.#cache.exif[src].elems.push(elem)};
         let img = new Image();
         let toggle = (e)=>{let tel = e.target; while (!tel.classList.contains("exifbutton")){tel=tel.parentElement};tel.classList.toggle('show');e.preventDefault();e.stopPropagation()}
         let exifCache = this.#cache.exif;
         let exifToStore = this.#exifToStore;
         img.onload =(item) => {
-            //console.log("exif",img.src);
+            //console.log("exif",img.getAttribute("src");
             EXIF.getData(img, function() {
                 //console.log(JSON.stringify(EXIF.getAllTags(this), null, "\t"));
                 let iso = EXIF.getTag(this, "ISOSpeedRatings");
@@ -620,9 +640,9 @@ class thePhotoGallery {
              	
     		    if (line2 != '') line2 = `<span>` + line2 +`</span>`;    
     		    
-    		    exifCache[img.src].line1 = line1;
-    		    exifCache[img.src].line2 = line2;
-    		    exifCache[img.src].ready = true;
+    		    exifCache[img.getAttribute("src")].line1 = line1;
+    		    exifCache[img.getAttribute("src")].line2 = line2;
+    		    exifCache[img.getAttribute("src")].ready = true;
     		    let exifrowshtml = '<button><span class="material-icon" >info_outline</span></button><div class="exifdown">';
     		    let exifdownhtml = '';
     		    let isExif = false;
@@ -644,14 +664,14 @@ class thePhotoGallery {
               exifrows.addEventListener("click",toggle);
              }
             
-    		    while (exifCache[img.src].elems.length>0) {
-      		    let ediv = exifCache[img.src].elems.pop();
+    		    while (exifCache[img.getAttribute("src")].elems.length>0) {
+      		    let ediv = exifCache[img.getAttribute("src")].elems.pop();
               ediv.innerHTML = line1 + line2;
               if (isExif) {
                 let start = ediv.previousElementSibling;
                 let exifdown = start.querySelector(".exifdown");
-                if (exifdown == null) 
-                  {ediv.previousElementSibling.appendChild(exifrows)}
+                if (exifdown == null)                   
+                  {exifCache[img.getAttribute("src")].elem = ediv.previousElementSibling;ediv.previousElementSibling.appendChild(exifrows)}
                 else    
                   {exifdown.innerHTML=exifdownhtml}
                }
@@ -672,6 +692,9 @@ class thePhotoGallery {
         }*/
     }
 }
+  setExifData(src,data) {
+    this.#cache.exif[src] = data;
+  }
 
   resetGallery(){
     this.#ovImages = {}; 
@@ -698,7 +721,7 @@ class thePhotoGallery {
                         newdiv.classList.add("exifOverlay");           
                         e.parentElement.after(newdiv);
                     }
-                    this.makeExif(e.src, newdiv);
+                    this.makeExif(e.getAttribute("src"), newdiv);
                 }
                 e.addEventListener('click',this.clickImage);
                 this.addImage(e);

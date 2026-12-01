@@ -246,6 +246,7 @@ function startup(){
         let ovEl = e.querySelector(".exifOverlay")
       //console.log(e.querySelector(".exifdown"));
         if (e.querySelector(".exifdown") != null) {
+        // {"ready":false,"line1":"", "line2":"", "elem" = null ,"elems": []});        
         //console.log(e.querySelector(".exifdown") != null);
           document.querySelectorAll(".misago-markup a img[src^='" + e.dataset.url +  "']").forEach((imgEl) => {
           let n = e.cloneNode(true);
@@ -257,6 +258,8 @@ function startup(){
           let nOv = ovEl.cloneNode(true);
           imgEl.parentElement.after(nOv);
           gallery.addImage(imgEl);
+          //console.log("exifchahe add", e.dataset.url);
+          gallery.setExifData(e.dataset.url,{"ready":true,"line1":ovEl.childNodes[0].outerHTML, "line2":ovEl.childNodes[1].outerHTML, "elem" :imgEl.parentElement  ,"elems": []});  
           });
      }
     }});
@@ -366,7 +369,7 @@ function startup(){
 }
 
 function hamburgerEvent(e,elem) {
-	console.log(e.target.tagName);
+	//console.log(e.target.tagName);
 	if (e.target.tagName.toLowerCase() =="a") {return true;}
 	else {
 		let button;
