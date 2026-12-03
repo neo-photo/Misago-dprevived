@@ -83,6 +83,9 @@ left:inherit;
 
 .misago-markup a {
   position: relative;
+}
+
+.misago-markup a:has(> img) {
   display: block;
   }
 
