@@ -1,0 +1,50 @@
+{% load i18n static misago_absoluteurl misago_json %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE_SHORT }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% spaceless %}{% block title %}{{ settings.forum_name }}{% endblock %}{% endspaceless %}</title>
+        <link href="/static/css/the-photo.css?v{{settings.forum_version}}.{{dprevived.Version}}" rel="stylesheet">
+      <link rel="stylesheet" href="/static/css/thePhotoGallery.css?v{{settings.forum_version}}.{{dprevived.Version}}">
+      <link rel="stylesheet" href="/static/css/default.css?v{{settings.forum_version}}.{{dprevived.Version}}">
+      
+    <script type="text/javascript">
+      window.misago_locale = "{{ LANGUAGE_CODE }}"
+      window.misago_csrf = {{ CSRF_COOKIE_NAME|safe }}
+    </script>
+<script src="/static/js/styles.js?v{{settings.forum_version}}.{{dprevived.Version}}"></script>    
+<script src="/static/js/dprevived.js?v{{settings.forum_version}}.{{dprevived.Version}}"></script>
+<script src="/static/js/thePhotoGallery.js?v{{settings.forum_version}}.{{dprevived.Version}}"></script>      
+<script src="/static/js/exif.js"></script>
+  </head>
+  <body class="misago-{% if user.is_authenticated %}authenticated{% else %}anonymous{% endif %}{% if misago_agreement %} agreement-overlay-visible{% endif %}">
+
+    <div id="auth-message-mount"></div>
+    <div id="snackbar-mount"></div>
+
+    <div id="misago-container" {% if misago_agreement %}aria-hidden="true"{% endif %}>
+      {% include "misago/jumbotron.html" %}
+      {% include "misago/navbarmin.html" %}
+      <div id="page-mount">
+        {% block content %}{% endblock content %}
+      </div>
+
+      {% include "misago/footer.html" %}
+    </div>
+    {% include "misago/auth.html" %}
+
+    <div id="site-nav-mount"></div>
+    <div id="search-mount"></div>
+    <div id="notifications-mount"></div>
+    <div id="private-threads-mount"></div>
+    <div id="user-nav-mount"></div>
+
+    <div id="posting-mount"></div>
+    <div id="posting-spacer"></div>
+
+    <div class="modal fade" id="modal-mount" tabindex="-1" role="dialog" aria-labelledby="misago-modal-label"></div>
+
+    <script src="{% static 'misago/js/misago.js' %}"></script>
+  </body>
+</html>

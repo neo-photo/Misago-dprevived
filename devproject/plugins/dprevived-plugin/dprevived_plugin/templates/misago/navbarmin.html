@@ -1,0 +1,51 @@
+{% load i18n static misago_avatars %}
+<nav id="misago-navbar" class="navbar navbar-misago navbar-default navbar-static-top" role="navigation">
+  <div class="container navbar-container">
+    
+    {% if settings.logo %}
+      <div class="navbar-branding">
+        <a href="{% url 'misago:index' %}" class="navbar-branding-logo">
+          <img src="{{ settings.logo }}" alt="{{ settings.logo_text}}">
+        </a>
+        {% if settings.logo_text %}
+          <a href="{% url 'misago:index' %}" class="navbar-branding-text">
+			{{ settings.logo_text}}
+          </a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="navbar-branding">
+        {% if settings.logo_small %}
+          <a href="{% url 'misago:index' %}" class="navbar-branding-logo-xs">
+            <img src="{{ settings.logo_small }}" alt="{{ settings.logo_text}}">
+          </a>
+        {% endif %}
+        {% if settings.logo_text %}
+          <a href="{% url 'misago:index' %}" class="navbar-branding-text">
+            {{ settings.logo_text }}
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="navbar-right">
+
+      {% if navbar_menu %}
+        <ul class="nav navbar-nav navbar-extra-menu" role="nav">
+          {% for link in navbar_menu %}
+            <li>
+              <a href="{{ link.url }}"{% if link.css_class %} class="{{ link.css_class }}"{% endif %}{% if link.rel %} rel="{{ link.rel }}"{% endif %}{% if link.target_blank %} target="_blank"{% endif %}>
+                {{ link.title }}
+              </a>
+            </li>
+          {% endfor %}
+ 		<li class="switch" >
+              <div id="styleSwitch" ><span class="material-icon" >brightness_5</span>
+               <ul style="display:none;"></ul>
+               </div>
+              </li>
+        </ul>
+      {% endif %}
+<div id="misago-navbar-small" >
+        </div>
+</nav>

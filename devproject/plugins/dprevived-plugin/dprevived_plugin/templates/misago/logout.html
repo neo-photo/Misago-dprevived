@@ -1,0 +1,25 @@
+{% extends "misago/basemin.html" %}
+{% block title %}
+Logged Out
+{% endblock title %}
+
+{% block content %}
+<blockqoute><a href="/">
+    <script>
+        // Wipe all localStorage and sessionStorage items for this origin
+        localStorage.clear();
+        sessionStorage.clear();
+    // Clear all Service Worker / Cache API caches for this origin
+    if ('caches' in window) {
+        caches.keys().then(function(names) {
+            for (let name of names) {
+                caches.delete(name);
+            }
+        });
+    }
+    </script>
+    <h1>Session Closed</h1>
+    <p>You have been logged out and all site cookies have been cleared.</p>
+    Return to Home</a>
+</blockqoute>
+{% endblock content %}
