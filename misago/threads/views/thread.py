@@ -19,8 +19,11 @@ class ThreadBase(View):
         request.frontend_context.update(frontend_context)
 
         template_context = self.get_template_context(request, thread, posts)
-        return render(request, self.template_name, template_context)
-
+        response = render(request, self.template_name, template_context)
+        if "Cache-Control" not in response:
+          response["Cache-Control"] = "public, max-age=600"
+        return response
+  
     def get_thread(self, request, pk, slug):
         return self.thread(  # pylint: disable=not-callable
             request,

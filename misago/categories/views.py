@@ -10,11 +10,15 @@ from .models import Category
 def index(request):
     categories_list = get_categories_list(request)
 
-    return render(
+    response = render(
         request,
         "misago/categories/index.html",
         {"categories_list": categories_list},
     )
+    if "Cache-Control" not in response:
+      response["Cache-Control"] = "public, max-age=600"
+
+    return response
 
 
 def get_categories_list(request: HttpRequest):
