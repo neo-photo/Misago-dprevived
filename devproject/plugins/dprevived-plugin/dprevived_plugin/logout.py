@@ -21,5 +21,6 @@ def clear_session_and_cookies(request):
     logger.info(request.COOKIES)
     for cookie_name in request.COOKIES:
         response.delete_cookie(cookie_name)
+    response["Clear-Site-Data"] = '"cache", "storage", "cookies"'
     response["Cache-Control"] =  "no-cache"
     return response

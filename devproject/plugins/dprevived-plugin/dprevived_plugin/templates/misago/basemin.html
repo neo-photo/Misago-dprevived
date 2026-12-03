@@ -44,7 +44,8 @@
     <div id="posting-spacer"></div>
 
     <div class="modal fade" id="modal-mount" tabindex="-1" role="dialog" aria-labelledby="misago-modal-label"></div>
-
-    <script src="{% static 'misago/js/misago.js' %}"></script>
+    <script src="{% url 'django-i18n' %}?l={{ LANGUAGE_CODE }}&v={{ I18N_VERSION_SIGNATURE }}"></script>
+    <script src="{% static 'misago/js/vendor.js?v{{settings.forum_version}}.{{dprevived.Version}}' %}"></script>
+    <script src="{% static 'misago/js/misago.js?v{{settings.forum_version}}.{{dprevived.Version}}' %}"></script>
   </body>
 </html>

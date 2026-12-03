@@ -116,7 +116,7 @@
     {% endif %}
 
     <script src="{% url 'django-i18n' %}?l={{ LANGUAGE_CODE }}&v={{ I18N_VERSION_SIGNATURE }}"></script>
-    <script src="{% static 'misago/js/vendor.js' %}"></script>
+    <script src="{% static 'misago/js/vendor.js?v{{settings.forum_version}}.{{dprevived.Version}}' %}"></script>
     {% if not 'noscript' in request.GET %}
     <script src="{% static 'misago/js/misago.js' %}?v{{settings.forum_version}}.{{dprevived.Version}}"></script>
      {% endif %}
