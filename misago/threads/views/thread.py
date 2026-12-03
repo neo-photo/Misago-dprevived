@@ -21,7 +21,7 @@ class ThreadBase(View):
         template_context = self.get_template_context(request, thread, posts)
         response = render(request, self.template_name, template_context)
         if "Cache-Control" not in response:
-          response["Cache-Control"] = "public, max-age=600"
+          response["Cache-Control"] = "public, max-age=300"
         return response
   
     def get_thread(self, request, pk, slug):
