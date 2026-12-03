@@ -16,7 +16,7 @@ def index(request):
         {"categories_list": categories_list},
     )
     if "Cache-Control" not in response:
-      response["Cache-Control"] = "public, max-age=300"
+      response["Cache-Control"] = "no-cache"
 
     return response
 
