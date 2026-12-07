@@ -254,6 +254,7 @@ function startup(){
           n.addEventListener('click', toggle);
           imgEl.parentElement.appendChild(n);
           imgEl.parentElement.addEventListener('click',gallery.clickImage);
+          imgEl.parentElement.classList.add("exifElem");
           imgEl.classList.add("exif");
           let nOv = ovEl.cloneNode(true);
           imgEl.parentElement.after(nOv);

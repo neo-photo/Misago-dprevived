@@ -22,11 +22,6 @@ background-color: chocolate;
   padding: 10px;
 }
 
-article.misago-markup {
-  position:relative;
-}
-
-
 div.exifrow.exifbig {
     max-width: 1.5em;
     max-height: 1.5em;
@@ -81,13 +76,10 @@ left:inherit;
   vertical-align: top;
 }
 
-.misago-markup a {
+.misago-markup div.exifElem {
   position: relative;
 }
 
-.misago-markup a:has(> img) {
-  display: block;
-  }
 
 .exifrow.exifbig button {
   font-size: 1.5em;

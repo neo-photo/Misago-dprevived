@@ -670,15 +670,29 @@ getExifCache() {
       		    let ediv = exifCache[img.getAttribute("src")].elems.pop();
               ediv.innerHTML = line1 + line2;
               if (isExif) {
-                let start = ediv.previousElementSibling;
-                let exifdown = start.querySelector(".exifdown");
-                if (exifdown == null)                   
-                  {exifCache[img.getAttribute("src")].elem = ediv.previousElementSibling;ediv.previousElementSibling.appendChild(exifrows)}
-                else    
-                  {exifdown.innerHTML=exifdownhtml}
-               }
+                let start = ediv.parentElement.querySelector("img.exif");
+                if (start == null) {
+                  let exifdown = start.querySelector(".exifdown");
+                  if (exifdown != null) exifdown.innerHTML=exifdownhtml;
+                }
+                else {
+                  let base = document.createElement("div");
+                  base.appendChild(exifrows);
+                  base.classList.add("exifElem");
+                  let exifdown = start.querySelector(".exifdown");
+                  if (exifdown == null)                   
+                    { 
+                    let prev = start.parentElement;
+                    exifCache[img.getAttribute("src")].elem = start;
+                    base.insertBefore(start, base.firstChild);
+                    //base.appendChild(start);
+                    prev.appendChild(base);
+                    }
+                  else    
+                    {exifdown.innerHTML=exifdownhtml}
+                 }
               }
-             
+            } 
             });
         }
         img.addEventListener('load',(e)=>{img.onload(img)});
