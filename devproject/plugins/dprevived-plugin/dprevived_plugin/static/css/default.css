@@ -76,7 +76,8 @@ left:inherit;
   vertical-align: top;
 }
 
-.misago-markup div.exifElem {
+.misago-markup .exifElem {
+  display: block;
   position: relative;
 }
 
