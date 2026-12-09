@@ -11,7 +11,7 @@ export default function (props) {
     <div className="post-footer">
       <MarkAsBestAnswer {...props} />
       <MarkAsBestAnswerCompact {...props} />
-      <Like {...props} />
+      <Like likes={props.post.likes} {...props} />
       <Likes
         lastLikes={props.post.last_likes}
         likes={props.post.likes}
@@ -109,10 +109,11 @@ export class Like extends React.Component {
         disabled={this.props.post.isBusy}
         onClick={this.onClick}
         type="button"
-      >
+      > 
         {this.props.post.is_liked
           ? pgettext("post footer btn", "Liked")
           : pgettext("post footer btn", "Like")}
+          {this.props.likes > 0 && <span> ({this.props.likes})</span>}
       </button>
     )
   }
@@ -133,9 +134,10 @@ export class Likes extends React.Component {
           className="btn btn-link btn-sm pull-left hidden-xs"
           onClick={this.onClick}
           type="button"
-        >
-          {getLikesMessage(this.props.likes, this.props.lastLikes)}
-        </button>
+        >         
+          {getLikesMessage(this.props.likes, this.props.lastLikes)} 
+        </button> 
+
       )
     }
 
