@@ -333,7 +333,7 @@ class thePhotoGallery {
         //console.log(this.#cache.exif[imageSrc])
         let cElem = this.#cache.exif[imageSrc];
         iOvE.querySelector(".exifOverlay2").innerHTML = cElem.line1 + cElem.line2 ;
-        if (cElem.elem != null) iOvE.querySelector(".exifdown").innerHTML = cElem.elem.querySelector(".exifdown").innerHTML;
+        if (cElem.elem != null) iOvE.querySelector(".exifdown").innerHTML = cElem.elem.parentElement.querySelector(".exifdown").innerHTML;
       }
       else {
       //console.log("get exif:",bigSrc)
