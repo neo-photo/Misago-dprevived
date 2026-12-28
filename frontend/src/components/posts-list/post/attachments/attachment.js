@@ -101,8 +101,9 @@ export function AttachmentExifOverlay(exifh) {
                 }
                 
                 if (fmm != undefined){ 
+                  if (fmm.endsWith(".0")) {fmm = fmm.splice(0,-2) }
                 	line2 += `${fmm}mm `;
-                    if (fmm35 != undefined && fmm35 != fmm && fmm35 != 0 ){ 
+                  if (fmm35 != undefined && fmm35 == fmm && fmm35 != 0 ){ 
                 	line2 += `(35mm eq. ${fmm35}mm) `;
                     }
                 }
